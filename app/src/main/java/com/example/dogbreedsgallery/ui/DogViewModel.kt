@@ -25,6 +25,10 @@ class DogViewModel(
 
     private val _query = MutableStateFlow("")
 
+    private val _events = MutableSharedFlow<String>()
+
+    val events = _events.asSharedFlow()
+
     val query = _query.asStateFlow()
 
     fun updateQuery(value: String) {
@@ -82,6 +86,7 @@ class DogViewModel(
     fun toggleFavorite(id: Int) {
         viewModelScope.launch {
             repository.toggleFavorite(id)
+            _events.emit("Favorites updated")
         }
     }
 

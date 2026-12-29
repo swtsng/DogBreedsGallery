@@ -12,6 +12,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.dogbreedsgallery.data.local.BreedEntity
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.runtime.getValue
 
 @Composable
 fun BreedCard(
@@ -19,10 +21,19 @@ fun BreedCard(
     onClick: () -> Unit,
     onFavorite: () -> Unit
 ) {
+    val cardColor by animateColorAsState(
+        targetValue = if (breed.isFavorite)
+            MaterialTheme.colorScheme.primaryContainer
+        else
+            MaterialTheme.colorScheme.surfaceVariant,
+        label = "FavoriteColor"
+    )
+
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = cardColor)
     ) {
         Row(
             modifier = Modifier.padding(12.dp),

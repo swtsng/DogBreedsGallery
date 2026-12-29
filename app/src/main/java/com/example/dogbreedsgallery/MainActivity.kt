@@ -15,6 +15,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.example.dogbreedsgallery.ui.*
 import com.example.dogbreedsgallery.ui.theme.DogBreedsGalleryTheme
+import kotlinx.coroutines.flow.collect
 
 class MainActivity : ComponentActivity() {
 
@@ -60,77 +61,95 @@ fun MainScreen(vm: DogViewModel) {
         }
     }
 
-    NavDisplay(
-        modifier = Modifier
-            .fillMaxSize()
-            .navigationBarsPadding(),
+    val snackbarHostState = remember {
+        SnackbarHostState()
+    }
 
-        backStack = backStack,
-
-        onBack = { goBack() },
-
-        entryProvider = entryProvider {
-
-            entry<CatalogRoute> {
-                CatalogScreen(
-                    state = state,
-                    query = query,
-                    onQueryChange = vm::updateQuery,
-                    onRefresh = vm::refresh,
-                    onBreedClick = { id ->
-                        backStack.add(DetailsRoute(id))
-                    },
-                    onFavorite = vm::toggleFavorite,
-                    onOpenFavorites = {
-                        backStack.add(FavoritesRoute)
-                    }
-                )
-            }
-
-            entry<DetailsRoute> { route ->
-
-                val breedFlow = remember(route.breedId) {
-                    vm.observeBreed(route.breedId)
-                }
-
-                val photosFlow = remember(route.breedId) {
-                    vm.observePhotos(route.breedId)
-                }
-
-                val breed by breedFlow
-                    .collectAsStateWithLifecycle(
-                        initialValue = null
-                    )
-
-                val photos by photosFlow
-                    .collectAsStateWithLifecycle(
-                        initialValue = emptyList()
-                    )
-
-                LaunchedEffect(route.breedId) {
-                    vm.loadPhotos(route.breedId)
-                }
-
-                DetailsScreen(
-                    breed = breed,
-                    photos = photos.map { it.imageUrl },
-                    onBack = goBack,
-                    onFavorite = {
-                        vm.toggleFavorite(route.breedId)
-                    }
-                )
-            }
-
-            entry<FavoritesRoute> {
-                FavoritesScreen(
-                    breeds = favorites,
-                    onBack = goBack,
-                    onBreedClick = { id ->
-                        backStack.add(DetailsRoute(id))
-                    },
-                    onFavorite = vm::toggleFavorite
-                )
-            }
+    LaunchedEffect(vm) {
+        vm.events.collect { message ->
+            snackbarHostState.showSnackbar(message)
         }
-    )
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        NavDisplay(
+            modifier = Modifier
+                .fillMaxSize()
+                .navigationBarsPadding(),
+
+            backStack = backStack,
+
+            onBack = { goBack() },
+
+            entryProvider = entryProvider {
+
+                entry<CatalogRoute> {
+                    CatalogScreen(
+                        state = state,
+                        query = query,
+                        onQueryChange = vm::updateQuery,
+                        onRefresh = vm::refresh,
+                        onBreedClick = { id ->
+                            backStack.add(DetailsRoute(id))
+                        },
+                        onFavorite = vm::toggleFavorite,
+                        onOpenFavorites = {
+                            backStack.add(FavoritesRoute)
+                        }
+                    )
+                }
+
+                entry<DetailsRoute> { route ->
+
+                    val breedFlow = remember(route.breedId) {
+                        vm.observeBreed(route.breedId)
+                    }
+
+                    val photosFlow = remember(route.breedId) {
+                        vm.observePhotos(route.breedId)
+                    }
+
+                    val breed by breedFlow
+                        .collectAsStateWithLifecycle(
+                            initialValue = null
+                        )
+
+                    val photos by photosFlow
+                        .collectAsStateWithLifecycle(
+                            initialValue = emptyList()
+                        )
+
+                    LaunchedEffect(route.breedId) {
+                        vm.loadPhotos(route.breedId)
+                    }
+
+                    DetailsScreen(
+                        breed = breed,
+                        photos = photos.map { it.imageUrl },
+                        onBack = goBack,
+                        onFavorite = {
+                            vm.toggleFavorite(route.breedId)
+                        }
+                    )
+                }
+
+                entry<FavoritesRoute> {
+                    FavoritesScreen(
+                        breeds = favorites,
+                        onBack = goBack,
+                        onBreedClick = { id ->
+                            backStack.add(DetailsRoute(id))
+                        },
+                        onFavorite = vm::toggleFavorite
+                    )
+                }
+            }
+        )
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(androidx.compose.ui.Alignment.BottomCenter)
+                .navigationBarsPadding()
+        )
+    }
 }
