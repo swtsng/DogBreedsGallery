@@ -72,6 +72,19 @@ class DogViewModel(
         }
     }
 
+    val favorites = repository.observeFavorites()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+    fun toggleFavorite(id: Int) {
+        viewModelScope.launch {
+            repository.toggleFavorite(id)
+        }
+    }
+
     class Factory(
         private val repository: BreedRepository
     ) : ViewModelProvider.Factory {
