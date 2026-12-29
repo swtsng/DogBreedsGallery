@@ -1,5 +1,6 @@
 package com.example.dogbreedsgallery.data.remote
 
+import com.example.dogbreedsgallery.BuildConfig
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import okhttp3.OkHttpClient
@@ -14,6 +15,14 @@ class RemoteDataSource {
         .build()
 
     private val client = OkHttpClient.Builder()
+        .addInterceptor { chain ->
+            val request = chain.request()
+                .newBuilder()
+                .addHeader("x-api-key", BuildConfig.DOG_API_KEY)
+                .build()
+
+            chain.proceed(request)
+        }
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .build()

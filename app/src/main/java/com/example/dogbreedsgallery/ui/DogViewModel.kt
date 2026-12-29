@@ -68,8 +68,10 @@ class DogViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                android.util.Log.e("DogAPI", "Loading failed", e)
+
                 error.value =
-                    "No internet connection. Showing cached data."
+                    "Loading failed: ${e.message}"
             } finally {
                 isLoading.value = false
             }
