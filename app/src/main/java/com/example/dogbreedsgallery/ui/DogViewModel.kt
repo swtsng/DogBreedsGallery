@@ -23,14 +23,23 @@ class DogViewModel(
 
     private val error = MutableStateFlow<String?>(null)
 
+    private val _query = MutableStateFlow("")
+
+    val query = _query.asStateFlow()
+
+    fun updateQuery(value: String) {
+        _query.value = value
+    }
+
     val uiState = combine(
         repository.breeds,
         isLoading,
-        error
-    ) { breeds, loading, message ->
+        error,
+        _query
+    ) { breeds, loading, message, search ->
 
         CatalogUiState(
-            breeds = breeds,
+            breeds = filterBreeds(breeds, search),
             isLoading = loading,
             error = message
         )
