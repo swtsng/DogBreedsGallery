@@ -85,6 +85,25 @@ class DogViewModel(
         }
     }
 
+    fun observeBreed(id: Int) =
+        repository.observeBreed(id)
+
+    fun observePhotos(id: Int) =
+        repository.observePhotos(id)
+
+    fun loadPhotos(id: Int) {
+        viewModelScope.launch {
+            try {
+                repository.refreshPhotos(id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // При отсутствии сети остаются
+                // ранее сохраненные фотографии.
+            }
+        }
+    }
+
     class Factory(
         private val repository: BreedRepository
     ) : ViewModelProvider.Factory {
